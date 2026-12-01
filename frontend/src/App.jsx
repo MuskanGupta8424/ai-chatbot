@@ -44,69 +44,69 @@ function App() {
   };
 
   // Send message to backend
-  const handleSubmit = async (e) => {
-    e.preventDefault();
 
-    const prompt = input.trim();
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (!prompt || loading || chatEnded) return;
+  const prompt = input.trim();
 
-    if (prompt.toLowerCase() === "exit") {
-      setChatEnded(true);
-      setInput("");
-      return;
-    }
+  if (!prompt || loading || chatEnded) return;
 
-    const updatedMessages = [
-      ...messages,
-      { role: "user", content: prompt },
-    ];
-
-    setMessages(updatedMessages);
+  if (prompt.toLowerCase() === "exit") {
+    setChatEnded(true);
     setInput("");
-    setLoading(true);
+    return;
+  }
 
-    try {
-      const response = await fetch("http://localhost:8000/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          mode,
-          messages: updatedMessages,
-        }),
-      });
+  const updatedMessages = [
+    ...messages,
+    { role: "user", content: prompt },
+  ];
 
-      if (!response.ok) {
-        throw new Error("Failed to get response from server");
-      }
+  setMessages(updatedMessages);
+  setInput("");
+  setLoading(true);
 
-      const data = await response.json();
+  try {
+    const response = await fetch("http://127.0.0.1:8000/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        mode,
+        messages: updatedMessages,
+      }),
+    });
 
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: data.reply,
-        },
-      ]);
-    } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: `Error: ${error.message}. Check whether your backend and Ollama are running.`,
-        },
-      ]);
-    } finally {
-      setLoading(false);
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.detail || "Failed to get response");
     }
-  };
+
+    const data = await response.json();
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        content: data.reply,
+      },
+    ]);
+
+  } catch (error) {
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        content: `Error: ${error.message}`,
+      },
+    ]);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const currentMode = modes.find((item) => item.id === mode);
 

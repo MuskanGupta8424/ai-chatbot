@@ -6,7 +6,7 @@ load_dotenv()
 
 chat_model = ChatOllama(
     model="mistral",
-    temperature=0.7
+    # temperature=0.7
 )
 
 prompt = ChatPromptTemplate.from_messages([
@@ -82,6 +82,9 @@ prompt = ChatPromptTemplate.from_messages([
     )
 ])
 
-result = chat_model.invoke("Interseller is visually stunning science fiction epic")
+para = input("Give your paragraph: ")
+
+final_prompt= prompt.invoke({"context": para})
+result = chat_model.invoke(final_prompt)
 
 print(result.content)
